@@ -43,7 +43,7 @@ Scroll reveals use the browser's IntersectionObserver API and CSS, with no anima
 
 Deploy `index.html`, `css/style.css`, `js/`, `robots.txt`, `sitemap.xml`, and the required `assets/` directories to any static host. Do not publish `scss/` or source maps; they are not needed to run the site. No compilation is required at deployment time when the compiled `css/style.css` is up to date.
 
-After deploying, submit `https://pereradewmi.github.io/JK/sitemap.xml` in Google Search Console and request indexing for the homepage. Update the canonical URL, sitemap URL, and robots.txt sitemap URL if the site address changes.
+After deploying, submit `http://janirukavinda.com/sitemap.xml` in Google Search Console and request indexing for the homepage. Update the canonical URL, sitemap URL, and robots.txt sitemap URL if the site address changes.
 
 ## Analytics
 

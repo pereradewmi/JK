@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://pereradewmi.github.io/JK/sitemap.xml
+Sitemap: http://janirukavinda.com/sitemap.xml
