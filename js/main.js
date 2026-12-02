@@ -195,16 +195,16 @@ document.querySelectorAll("[data-slider]").forEach(slider => {
     };
 
     const updateAutoplayControl = () => {
-        if (!(autoplayToggle instanceof HTMLButtonElement)) return;
-
-        autoplayToggle.hidden = !canAutoSlide();
-        autoplayToggle.setAttribute("aria-pressed", String(isAutoplayPaused));
-        autoplayToggle.setAttribute(
-            "aria-label",
-            `${isAutoplayPaused ? "Resume" : "Pause"} automatic ${itemName} sliding`
-        );
-        const icon = autoplayToggle.querySelector("span");
-        if (icon) icon.textContent = isAutoplayPaused ? "▶" : "Ⅱ";
+        if (autoplayToggle instanceof HTMLButtonElement) {
+            autoplayToggle.hidden = !canAutoSlide();
+            autoplayToggle.setAttribute("aria-pressed", String(isAutoplayPaused));
+            autoplayToggle.setAttribute(
+                "aria-label",
+                `${isAutoplayPaused ? "Resume" : "Pause"} automatic ${itemName} sliding`
+            );
+            const icon = autoplayToggle.querySelector("span");
+            if (icon) icon.textContent = isAutoplayPaused ? "▶" : "Ⅱ";
+        }
         if (counter) {
             counter.setAttribute(
                 "aria-live",

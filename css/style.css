@@ -1579,7 +1579,7 @@ button:focus-visible {
 }
 
 .section {
-  padding: clamp(72px, 8vw, 120px) 0;
+  padding: clamp(56px, 6vw, 88px) 0;
 }
 
 .header {
@@ -1962,7 +1962,7 @@ button:focus-visible {
 }
 
 .release {
-  padding-top: clamp(80px, 10vw, 140px);
+  padding-top: clamp(64px, 7vw, 100px);
   padding-bottom: 0;
   background: radial-gradient(ellipse at 82% 32%, rgba(146, 25, 40, 0.14), transparent 38%), #090909;
 }
@@ -1972,7 +1972,7 @@ button:focus-visible {
   grid-template-columns: minmax(0, 0.92fr) minmax(330px, 0.8fr);
   align-items: center;
   gap: clamp(55px, 11vw, 170px);
-  padding: clamp(55px, 8vw, 115px) 0 clamp(35px, 4vw, 58px);
+  padding: clamp(48px, 6vw, 88px) 0 clamp(28px, 3vw, 44px);
 }
 
 .release-artwork {
@@ -2149,7 +2149,7 @@ button:focus-visible {
   align-items: end;
   justify-content: space-between;
   gap: 45px;
-  padding: clamp(52px, 8vw, 105px) 0 55px;
+  padding: clamp(40px, 5vw, 68px) 0 38px;
 }
 .visuals-heading h2 {
   color: #f0ece4;
@@ -2184,6 +2184,25 @@ button:focus-visible {
 }
 .media-slider-track::-webkit-scrollbar {
   display: none;
+}
+
+.media-slider-stage {
+  position: relative;
+}
+
+.media-slider-stage .media-slider-buttons {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  left: 12px;
+  z-index: 1;
+  justify-content: space-between;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.media-slider-stage .media-slider-buttons .media-slider-control {
+  background: rgba(9, 9, 9, 0.78);
+  pointer-events: auto;
 }
 
 .media-slide {
@@ -2352,7 +2371,7 @@ button:focus-visible {
   grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(55px, 12vw, 175px);
-  padding: clamp(62px, 10vw, 140px) 0;
+  padding: clamp(48px, 6vw, 88px) 0;
 }
 
 .story-image {
@@ -2480,7 +2499,7 @@ button:focus-visible {
   align-items: flex-end;
   justify-content: space-between;
   gap: 40px;
-  padding: clamp(55px, 8vw, 105px) 0 50px;
+  padding: clamp(40px, 5vw, 70px) 0 36px;
 }
 .events-intro h2 {
   margin-top: 24px;
@@ -2688,13 +2707,13 @@ button:focus-visible {
 }
 
 .contact {
-  padding-top: clamp(100px, 13vw, 180px);
+  padding-top: clamp(56px, 6vw, 88px);
   padding-bottom: 25px;
   background: radial-gradient(ellipse at 50% 70%, rgba(146, 25, 40, 0.15), transparent 45%), #0d0b0b;
 }
 
 .contact-main {
-  padding: clamp(95px, 14vw, 185px) 0 clamp(105px, 14vw, 175px);
+  padding: clamp(56px, 7vw, 88px) 0;
 }
 .contact-main h2 {
   font-size: clamp(66px, 12vw, 166px);
@@ -2763,7 +2782,7 @@ button:focus-visible {
   align-items: end;
   justify-content: space-between;
   gap: 32px;
-  padding: clamp(55px, 8vw, 105px) 0 42px;
+  padding: clamp(40px, 5vw, 70px) 0 32px;
 }
 .social-intro h2 {
   margin: 0;
@@ -3151,7 +3170,7 @@ button:focus-visible {
   .release-layout {
     grid-template-columns: 1fr;
     gap: 54px;
-    padding: 55px 0 88px;
+    padding: 40px 0 58px;
   }
   .release-artwork {
     width: min(86%, 520px);
@@ -3168,7 +3187,7 @@ button:focus-visible {
     align-items: flex-start;
     flex-direction: column;
     gap: 25px;
-    padding: 58px 0 38px;
+    padding: 42px 0 28px;
   }
   .visuals-heading h2 {
     font-size: clamp(54px, 13vw, 83px);
@@ -3176,7 +3195,7 @@ button:focus-visible {
   .story-grid {
     grid-template-columns: 1fr;
     gap: 48px;
-    padding: 60px 0 70px;
+    padding: 42px 0 48px;
   }
   .story-image {
     width: min(78%, 390px);
@@ -3192,7 +3211,7 @@ button:focus-visible {
     align-items: flex-start;
     flex-direction: column;
     gap: 25px;
-    padding: 58px 0 38px;
+    padding: 42px 0 28px;
   }
   .events-intro h2 {
     font-size: clamp(56px, 13vw, 86px);
@@ -3287,5 +3306,3 @@ button:focus-visible {
     animation: none;
   }
 }
-
-/*# sourceMappingURL=style.css.map */
