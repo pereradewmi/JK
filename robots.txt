@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: http://janirukavinda.com/sitemap.xml
+Sitemap: https://janirukavinda.com/sitemap.xml

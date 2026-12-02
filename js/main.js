@@ -137,6 +137,173 @@ if (canAnimate && "IntersectionObserver" in window) {
 const year = document.querySelector("#currentYear");
 if (year) year.textContent = String(new Date().getFullYear());
 
+document.querySelectorAll("[data-slider]").forEach(slider => {
+    const track = slider.querySelector(".media-slider-track");
+    const slides = [...slider.querySelectorAll(".media-slide")];
+    const previous = slider.querySelector("[data-slider-prev]");
+    const next = slider.querySelector("[data-slider-next]");
+    const counter = slider.querySelector("[data-slider-counter]");
+    const autoplayToggle = slider.querySelector("[data-slider-toggle]");
+
+    if (!(track instanceof HTMLElement) || slides.length === 0) return;
+
+    const itemName = slider.dataset.slider || "slide";
+    const autoplayDelay = 5000;
+    let currentIndex = 0;
+    let requestedIndex = 0;
+    let isProgrammaticScroll = false;
+    let isAutoplayPaused = false;
+    let autoSlideTimer;
+    let scrollSettleTimer;
+
+    const getVisibleCount = () => {
+        const slideWidth = slides[0].getBoundingClientRect().width;
+        if (!slideWidth) return 1;
+
+        const gap = slides.length > 1
+            ? slides[1].offsetLeft - slides[0].offsetLeft - slideWidth
+            : 0;
+        return Math.max(
+            1,
+            Math.min(
+                slides.length,
+                Math.round((track.clientWidth + gap) / (slideWidth + gap))
+            )
+        );
+    };
+
+    const getMaxIndex = () => Math.max(0, slides.length - getVisibleCount());
+    const canAutoSlide = () => canAnimate && getMaxIndex() > 0;
+
+    const updateControls = index => {
+        currentIndex = Math.max(0, Math.min(getMaxIndex(), index));
+        const visibleEnd = Math.min(slides.length, currentIndex + getVisibleCount());
+        if (counter) {
+            counter.textContent = `${String(currentIndex + 1).padStart(2, "0")}–${String(visibleEnd).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+            counter.setAttribute(
+                "aria-label",
+                `${itemName} ${currentIndex + 1} to ${visibleEnd} of ${slides.length}`
+            );
+        }
+
+        if (previous instanceof HTMLButtonElement) {
+            previous.disabled = currentIndex === 0;
+        }
+        if (next instanceof HTMLButtonElement) {
+            next.disabled = currentIndex === getMaxIndex();
+        }
+    };
+
+    const updateAutoplayControl = () => {
+        if (!(autoplayToggle instanceof HTMLButtonElement)) return;
+
+        autoplayToggle.hidden = !canAutoSlide();
+        autoplayToggle.setAttribute("aria-pressed", String(isAutoplayPaused));
+        autoplayToggle.setAttribute(
+            "aria-label",
+            `${isAutoplayPaused ? "Resume" : "Pause"} automatic ${itemName} sliding`
+        );
+        const icon = autoplayToggle.querySelector("span");
+        if (icon) icon.textContent = isAutoplayPaused ? "▶" : "Ⅱ";
+        if (counter) {
+            counter.setAttribute(
+                "aria-live",
+                isAutoplayPaused || slider.contains(document.activeElement) ? "polite" : "off"
+            );
+        }
+    };
+
+    const scheduleAutoSlide = () => {
+        window.clearTimeout(autoSlideTimer);
+        updateAutoplayControl();
+        const toggleHasFocus = autoplayToggle instanceof HTMLElement
+            && autoplayToggle.contains(document.activeElement);
+        if (
+            !canAutoSlide()
+            || isAutoplayPaused
+            || document.hidden
+            || slider.matches(":hover")
+            || (slider.contains(document.activeElement) && !toggleHasFocus)
+        ) return;
+
+        autoSlideTimer = window.setTimeout(() => {
+            const nextIndex = requestedIndex >= getMaxIndex() ? 0 : requestedIndex + 1;
+            goToSlide(nextIndex);
+            scheduleAutoSlide();
+        }, autoplayDelay);
+    };
+
+    const getCurrentIndex = () => {
+        if (!track.clientWidth) return currentIndex;
+
+        let closestIndex = 0;
+        let closestDistance = Infinity;
+        slides.forEach((slide, index) => {
+            const distance = Math.abs(slide.offsetLeft - track.scrollLeft);
+            if (distance < closestDistance) {
+                closestIndex = index;
+                closestDistance = distance;
+            }
+        });
+        return Math.min(getMaxIndex(), closestIndex);
+    };
+
+    const settleScroll = () => {
+        window.clearTimeout(scrollSettleTimer);
+        isProgrammaticScroll = false;
+        requestedIndex = getCurrentIndex();
+        updateControls(requestedIndex);
+    };
+
+    const goToSlide = (index, behavior = canAnimate ? "smooth" : "auto") => {
+        requestedIndex = Math.max(0, Math.min(getMaxIndex(), index));
+        const slide = slides[requestedIndex];
+        updateControls(requestedIndex);
+        isProgrammaticScroll = behavior === "smooth";
+        track.scrollTo({
+            left: slide.offsetLeft,
+            behavior
+        });
+        if (!isProgrammaticScroll) {
+            window.requestAnimationFrame(settleScroll);
+        }
+    };
+
+    const handleScroll = () => {
+        if (!isProgrammaticScroll) {
+            requestedIndex = getCurrentIndex();
+            updateControls(requestedIndex);
+            return;
+        }
+
+        window.clearTimeout(scrollSettleTimer);
+        scrollSettleTimer = window.setTimeout(settleScroll, 150);
+    };
+
+    previous?.addEventListener("click", () => goToSlide(requestedIndex - 1));
+    next?.addEventListener("click", () => goToSlide(requestedIndex + 1));
+    autoplayToggle?.addEventListener("click", () => {
+        isAutoplayPaused = !isAutoplayPaused;
+        scheduleAutoSlide();
+    });
+    track.addEventListener("scroll", handleScroll, { passive: true });
+    track.addEventListener("scrollend", settleScroll);
+    slider.addEventListener("mouseenter", scheduleAutoSlide);
+    slider.addEventListener("mouseleave", scheduleAutoSlide);
+    slider.addEventListener("focusin", scheduleAutoSlide);
+    slider.addEventListener("focusout", () => {
+        window.requestAnimationFrame(scheduleAutoSlide);
+    });
+    document.addEventListener("visibilitychange", scheduleAutoSlide);
+    window.addEventListener("resize", () => {
+        goToSlide(requestedIndex, "auto");
+        scheduleAutoSlide();
+    }, { passive: true });
+
+    updateControls(0);
+    scheduleAutoSlide();
+});
+
 const lightbox = document.querySelector("#lightbox");
 const lightboxImage = document.querySelector("#lightboxImage");
 const lightboxCaption = document.querySelector("#lightboxCaption");
