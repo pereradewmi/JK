@@ -17,13 +17,6 @@ document.addEventListener("click", event => {
     });
 });
 
-const constructionNotice = document.querySelector("#constructionNotice");
-const constructionClose = document.querySelector("#constructionClose");
-if (constructionNotice instanceof HTMLDialogElement) {
-    constructionNotice.showModal();
-    constructionClose?.addEventListener("click", () => constructionNotice.close());
-}
-
 const pageLoader = document.querySelector("#pageLoader");
 if (pageLoader) {
     const loaderStartedAt = performance.now();

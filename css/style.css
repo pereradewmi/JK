@@ -1391,6 +1391,76 @@ body::before {
   transform: translateY(0);
 }
 
+.reveal.is-visible h2,
+.reveal.is-visible h3 {
+  animation: headingReveal 0.75s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms) both;
+}
+
+.media-slide:nth-child(2) .visual-item,
+.event-poster-grid > :nth-child(2) {
+  --reveal-delay: 120ms;
+}
+
+.media-slide:nth-child(3) .visual-item {
+  --reveal-delay: 240ms;
+}
+
+.media-slide:nth-child(4) .visual-item {
+  --reveal-delay: 360ms;
+}
+
+@keyframes heroImageReveal {
+  from {
+    opacity: 0.45;
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 0.75;
+    transform: scale(1.025);
+  }
+}
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes heroSideLabelReveal {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-50% + 18px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+}
+@keyframes heroTitleReveal {
+  from {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0;
+    transform: translateY(0.12em);
+  }
+  to {
+    clip-path: inset(0);
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes headingReveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 @keyframes signalPulse {
   0%, 100% {
     box-shadow: 0 0 0 0 rgba(146, 25, 40, 0.38), 0 0 14px var(--accent);
@@ -1705,6 +1775,7 @@ button:focus-visible {
   opacity: 0.75;
   filter: saturate(0.63) contrast(1.05);
   transform: scale(1.025);
+  animation: heroImageReveal 1.8s ease-out both;
 }
 
 .hero-shade {
@@ -1746,6 +1817,7 @@ button:focus-visible {
 
 .hero-kicker {
   margin-bottom: clamp(25px, 4vw, 52px);
+  animation: heroFadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
 }
 
 .hero-title {
@@ -1760,6 +1832,11 @@ button:focus-visible {
 .hero-title-line {
   display: block;
   overflow: hidden;
+  animation: heroTitleReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-title-last {
+  animation-delay: 0.18s;
 }
 
 .hero h1 .hero-title-line {
@@ -1791,6 +1868,7 @@ button:focus-visible {
   gap: 28px;
   width: min(920px, 85%);
   margin-top: clamp(48px, 8vh, 85px);
+  animation: heroFadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
 }
 
 .hero-note {
@@ -1874,6 +1952,7 @@ button:focus-visible {
   font-size: 9px;
   letter-spacing: 0.17em;
   text-transform: uppercase;
+  animation: heroFadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.75s both;
 }
 .scroll-cue:hover .scroll-cue-line::after {
   transform: translateY(100%);
@@ -1907,6 +1986,7 @@ button:focus-visible {
   letter-spacing: 0.18em;
   writing-mode: vertical-rl;
   transform: translateY(-50%);
+  animation: heroSideLabelReveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.85s both;
 }
 
 .ticker {
@@ -2756,6 +2836,10 @@ button:focus-visible {
   font-size: 9px;
 }
 
+.site-footer {
+  background: #090909;
+}
+
 .contact-bottom {
   display: flex;
   justify-content: space-between;
@@ -2851,56 +2935,6 @@ button:focus-visible {
 .social-profile:hover, .social-profile:focus-visible {
   border-color: #921928;
   background: rgba(146, 25, 40, 0.1);
-}
-
-.construction-notice {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  width: min(440px, 100% - 36px);
-  margin: 0;
-  padding: clamp(28px, 6vw, 48px);
-  transform: translate(-50%, -50%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: #101010;
-  color: #ffffff;
-  text-align: center;
-}
-.construction-notice::backdrop {
-  background: rgba(0, 0, 0, 0.82);
-  backdrop-filter: blur(8px);
-}
-.construction-notice .construction-notice-label {
-  margin-bottom: 16px;
-  color: #921928;
-  font-size: 10px;
-  letter-spacing: 0.18em;
-}
-.construction-notice h2 {
-  margin-bottom: 14px;
-  font-size: clamp(24px, 6vw, 32px);
-  font-weight: 500;
-  line-height: 1.15;
-}
-.construction-notice #constructionMessage {
-  color: #a3a3a3;
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.construction-notice-close {
-  margin-top: 26px;
-  padding: 12px 20px;
-  border: 1px solid #921928;
-  background: #921928;
-  color: #ffffff;
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-.construction-notice-close:hover {
-  opacity: 0.88;
 }
 
 .lightbox {
