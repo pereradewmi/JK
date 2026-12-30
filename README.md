@@ -1,10 +1,10 @@
 # Janiru Kavinda — Artist Website
 
-A cinematic, responsive artist website built with semantic HTML, SCSS, and vanilla JavaScript. The project is static and needs no framework, backend, or build step to run.
+A cinematic, responsive artist website built with semantic HTML, SCSS, vanilla JavaScript, and GSAP/ScrollTrigger for desktop scroll storytelling. The project is static and needs no framework, backend, or build step to run. GSAP, ScrollTrigger, and Google Fonts are loaded from CDNs; the page retains a CSS/IntersectionObserver reveal fallback if the animation scripts are unavailable.
 
 ## Run locally
 
-Open `index.html` in a browser, or serve the project directory with any static web server. The site uses Google Fonts and temporary Unsplash photography, so those resources need an internet connection.
+Open `index.html` in a browser, or serve the project directory with any static web server. Local artist photography and artwork are stored in `assets/images/`; the fonts and GSAP scripts need an internet connection.
 
 ## Project structure
 
@@ -24,20 +24,13 @@ npm install -g sass
 sass --no-source-map scss/style.scss css/style.css
 ```
 
-## Replace the placeholders
+## Content and media
 
-The artist bio, release titles and dates, official video thumbnail, press photos, public dates, and booking contact are deliberately identified as placeholders. Publish only details and media approved by the artist; the page does not claim unverified awards, milestones, or performances.
-
-- Replace the marked Unsplash images with approved artist photography, artwork, and video stills. Update their alt text when replacing them.
-- Store approved local media in `assets/images/` or `assets/video/` and update the corresponding image sources in `index.html`.
-- Add confirmed releases and credits to the sound archive. The streaming links currently open searches for Janiru Kavinda, not artist-owned release pages.
-- Add official public events only after dates, venues, and ticket links are confirmed.
-- Replace the booking-contact placeholder with a verified management email. The button is intentionally disabled until that information is available.
-- Update the artist biography and milestones with approved, accurate information.
+The page uses the existing local artist photographs, music artwork, and concert posters. Release metadata and upcoming event details remain placeholders until official information is confirmed; do not publish unverified dates, venues, credits, or ticket links. The streaming links currently open searches for Janiru Kavinda, not artist-owned release pages. The WhatsApp booking link is active and should only be changed when the official booking contact changes.
 
 ## Motion and accessibility
 
-Scroll reveals use the browser's IntersectionObserver API and CSS, with no animation-library CDN required. The responsive navigation supports keyboard dismissal; the visual gallery opens images in a native dialog. Reduced-motion preferences disable animations, and the custom cursor is decorative only: the native pointer remains available.
+GSAP/ScrollTrigger provide parallax, image transitions, and a pinned artist-story section; Lenis adds smooth scrolling when motion is allowed. The hero loader tracks eager image/page-load completion and has a 2.5-second timeout before its curtain reveal. Three.js is dynamically loaded only when the hero enters view; CSS spotlights remain as a lightweight fallback. The story compacts for short desktop windows; mobile layouts remain non-pinned with fewer particles. Scroll reveals fall back to IntersectionObserver and CSS when GSAP is unavailable. The galleries use native horizontal scrolling and controls, and open artwork in a native dialog. Reduced-motion preferences disable scripted motion, the responsive navigation supports keyboard dismissal, and the custom cursor is decorative only.
 
 ## Deployment
 
