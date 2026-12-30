@@ -2255,6 +2255,7 @@ button:focus-visible {
 }
 
 .artwork-orbit {
+  display:none;
   position: absolute;
   top: 50%;
   left: 50%;
