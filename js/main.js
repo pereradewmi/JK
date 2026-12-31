@@ -261,7 +261,28 @@ const initScrollAnimations = () => {
     });
 
     const motionQueries = gsap.matchMedia();
+    motionQueries.add("(max-width: 1023px), (max-height: 599px)", () => {
+        gsap.utils.toArray(".story-state").forEach(state => {
+            gsap.fromTo(
+                state,
+                { y: 24, opacity: 0 },
+                {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.65,
+                    ease: "power3.out",
+                    scrollTrigger: {
+                        trigger: state,
+                        start: "top 86%",
+                        toggleActions: "play none none reverse"
+                    }
+                }
+            );
+        });
+    });
+
     motionQueries.add("(min-width: 1024px) and (min-height: 600px)", () => {
+        const cleanupTasks = [];
         const hero = document.querySelector(".hero");
         const heroImage = document.querySelector(".hero-image-wrap");
         const heroContent = document.querySelector(".hero-content");
@@ -327,57 +348,320 @@ const initScrollAnimations = () => {
 
         const story = document.querySelector(".story");
         if (story) {
-            const sceneOne = story.querySelector(".story-copy-scene:first-child");
-            const sceneTwo = story.querySelector(".story-copy-scene:last-child");
-            const imageOne = story.querySelector(".story-image-primary");
-            const imageTwo = story.querySelector(".story-image-secondary");
-            const captionOne = story.querySelector(".story-image-caption-primary");
-            const captionTwo = story.querySelector(".story-image-caption-secondary");
+            const voiceState = story.querySelector(".story-state-voice");
+            const winnerState = story.querySelector(".story-state-winner");
+            const voiceCard = story.querySelector(".story-card-voice");
+            const winnerCard = story.querySelector(".story-card-winner");
+            const voiceEntrance = voiceCard?.querySelector(".story-card-entrance");
+            const winnerEntrance = winnerCard?.querySelector(".story-card-entrance");
+            const voiceArt = voiceCard?.querySelector(".story-card-art");
+            const winnerArt = winnerCard?.querySelector(".story-card-art");
+            const spotlight = story.querySelector(".story-spotlight");
+            const ring = story.querySelector(".story-stage-ring");
+            const underlayVoice = story.querySelector(".story-underlay-voice");
+            const underlayWinner = story.querySelector(".story-underlay-winner");
+            const watermarkVoice = story.querySelector(".story-watermark-voice");
+            const watermarkWinner = story.querySelector(".story-watermark-winner");
+            const voiceLines = voiceState
+                ? gsap.utils.toArray(".story-title-line", voiceState)
+                : [];
+            const winnerLines = winnerState
+                ? gsap.utils.toArray(".story-title-line", winnerState)
+                : [];
+            const voiceAccent = voiceState?.querySelector(".story-title-accent");
+            const winnerAccent = winnerState?.querySelector(".story-title-accent");
+            const voiceLead = voiceState?.querySelector(".story-lead");
+            const winnerLead = winnerState?.querySelector(".story-lead");
+            const voiceCta = voiceState?.querySelector(".story-cta");
+            const winnerCta = winnerState?.querySelector(".story-cta");
+            const progress = story.querySelector(".story-progress");
+            const progressFills = story.querySelectorAll(".story-progress-fill");
+            const lightSweep = winnerCard?.querySelector(".story-light-sweep");
+            const particles = winnerCard
+                ? gsap.utils.toArray(".story-particle", winnerCard)
+                : [];
 
-            if (sceneOne && sceneTwo && imageOne && imageTwo) {
-                gsap.set(sceneTwo, { position: "absolute", inset: 0, autoAlpha: 0, y: 36 });
-            }
+            if (
+                voiceState && winnerState && voiceCard && winnerCard
+                && voiceEntrance && winnerEntrance && voiceArt && winnerArt
+                && spotlight && ring && underlayVoice && underlayWinner
+                && watermarkVoice && watermarkWinner && voiceLead && winnerLead
+                && voiceCta && winnerCta && progress && progressFills.length === 2
+                && lightSweep && particles.length
+            ) {
+                story.classList.add("story-is-animated");
 
-            const storyTimeline = gsap.timeline({
-                scrollTrigger: {
-                    trigger: story,
-                    start: "top top",
-                    end: "+=115%",
-                    pin: story.querySelector(".section-shell"),
-                    pinSpacing: true,
-                    scrub: 0.7,
-                    invalidateOnRefresh: true
+                let activeWinner;
+                const setActiveStory = isWinner => {
+                    if (activeWinner === isWinner) return;
+                    activeWinner = isWinner;
+                    voiceState.inert = isWinner;
+                    winnerState.inert = !isWinner;
+                    voiceState.setAttribute("aria-hidden", String(isWinner));
+                    winnerState.setAttribute("aria-hidden", String(!isWinner));
+                    voiceState.style.pointerEvents = isWinner ? "none" : "auto";
+                    winnerState.style.pointerEvents = isWinner ? "auto" : "none";
+                    story.setAttribute("aria-labelledby", isWinner ? "story-title-winner" : "story-title");
+                    progress.setAttribute("aria-label", `Story progress: ${isWinner ? 2 : 1} of 2`);
+                };
+                setActiveStory(false);
+
+                gsap.set(spotlight, { y: -48, opacity: 0 });
+                gsap.set(ring, { scale: 0.72, opacity: 0 });
+                gsap.set(voiceCard, { opacity: 1 });
+                gsap.set(voiceEntrance, { y: 82, rotationY: 60, rotationZ: -3 });
+                gsap.set(winnerCard, { x: 54, y: -16, rotationY: -12, rotationZ: 3, scale: 0.88, opacity: 0 });
+                gsap.set(winnerEntrance, { rotationY: 0 });
+                gsap.set(underlayVoice, { x: -40, opacity: 0 });
+                gsap.set(underlayWinner, { x: 34, opacity: 0 });
+                gsap.set([watermarkVoice, watermarkWinner], { opacity: 0 });
+                gsap.set(voiceLines, { yPercent: 110, opacity: 0 });
+                gsap.set(winnerLines, { yPercent: 110, opacity: 0 });
+                gsap.set([voiceAccent, winnerAccent], { yPercent: 110, opacity: 0 });
+                gsap.set([voiceLead, winnerLead, voiceCta, winnerCta, progress], { y: 18, opacity: 0 });
+                gsap.set(progressFills[0], { scaleX: 1, transformOrigin: "left center" });
+                gsap.set(progressFills[1], { scaleX: 0, transformOrigin: "left center" });
+                gsap.set(lightSweep, { xPercent: -180, opacity: 0 });
+                gsap.set(particles, { x: 0, y: 0, scale: 0.3, opacity: 0 });
+
+                const entrance = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: story,
+                        start: "top 78%",
+                        once: true
+                    }
+                });
+                entrance
+                    .to(spotlight, { y: 0, opacity: 1, duration: 0.48, ease: "power2.out" }, 0)
+                    .to(ring, { scale: 1, opacity: 0.82, duration: 0.5, ease: "power2.out" }, 0)
+                    .to(watermarkVoice, { xPercent: 0, opacity: 1, duration: 0.45, ease: "power2.out" }, 0.12)
+                    .to(voiceEntrance, {
+                        y: 0,
+                        rotationY: 16,
+                        rotationZ: -3,
+                        duration: 0.7,
+                        ease: "power3.out"
+                    }, 0.3)
+                    .to(underlayVoice, { x: 0, opacity: 0.76, duration: 0.55, ease: "power3.out" }, 0.6)
+                    .to(voiceLines, {
+                        yPercent: 0,
+                        opacity: 1,
+                        duration: 0.45,
+                        stagger: 0.12,
+                        ease: "power3.out"
+                    }, 0.8)
+                    .to(voiceAccent, { yPercent: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 1.08)
+                    .to([voiceLead, voiceCta, progress], {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.4,
+                        stagger: 0.08,
+                        ease: "power2.out"
+                    }, 1.2);
+
+                const stateTransition = gsap.timeline({
+                    onReverseComplete: () => {
+                        setActiveStory(false);
+                        gsap.set(voiceLines, { yPercent: 0, opacity: 1 });
+                        gsap.set(voiceAccent, { yPercent: 0, opacity: 1 });
+                        gsap.set([voiceLead, voiceCta], { y: 0, opacity: 1 });
+                        gsap.set(underlayVoice, { x: 0, opacity: 0.76 });
+                        gsap.set(watermarkVoice, { xPercent: 0, opacity: 1 });
+                        gsap.set(progressFills[0], { scaleX: 1 });
+                        gsap.set(progressFills[1], { scaleX: 0 });
+                    },
+                    scrollTrigger: {
+                        trigger: story,
+                        start: "top top",
+                        end: "+=115%",
+                        pin: story.querySelector(".section-shell"),
+                        pinSpacing: true,
+                        scrub: 0.7,
+                        invalidateOnRefresh: true,
+                        onUpdate: self => setActiveStory(self.progress >= 0.52)
+                    }
+                });
+                stateTransition
+                    .to(voiceCard, {
+                        x: -42,
+                        y: 12,
+                        rotationY: -34,
+                        rotationZ: -8,
+                        scale: 0.9,
+                        opacity: 0.48,
+                        duration: 0.48,
+                        ease: "none"
+                    }, 0.12)
+                    .fromTo(winnerCard, {
+                        x: 62,
+                        y: -18,
+                        rotationY: -14,
+                        rotationZ: 3,
+                        scale: 0.86,
+                        opacity: 0
+                    }, {
+                        x: 0,
+                        y: 0,
+                        rotationY: 0,
+                        rotationZ: -3,
+                        scale: 1,
+                        opacity: 1,
+                        duration: 0.52,
+                        ease: "none"
+                    }, 0.16)
+                    .fromTo(winnerEntrance, { rotationY: -10 }, { rotationY: 0, duration: 0.52, ease: "none" }, 0.16)
+                    .fromTo(underlayVoice, { x: 0, opacity: 0.76 }, {
+                        x: -24,
+                        opacity: 0,
+                        duration: 0.34,
+                        ease: "none",
+                        immediateRender: false
+                    }, 0.18)
+                    .fromTo(underlayWinner, { x: 34, opacity: 0 }, { x: 0, opacity: 0.76, duration: 0.34, ease: "none" }, 0.55)
+                    .fromTo(voiceLines, { yPercent: 0, opacity: 1 }, {
+                        yPercent: -110,
+                        opacity: 0,
+                        duration: 0.24,
+                        stagger: 0.06,
+                        ease: "none",
+                        immediateRender: false
+                    }, 0.18)
+                    .fromTo(voiceAccent, { yPercent: 0, opacity: 1 }, {
+                        yPercent: -115,
+                        opacity: 0,
+                        duration: 0.2,
+                        ease: "none",
+                        immediateRender: false
+                    }, 0.16)
+                    .fromTo(winnerLines, { yPercent: 110, opacity: 0 }, {
+                        yPercent: 0,
+                        opacity: 1,
+                        duration: 0.3,
+                        stagger: 0.1,
+                        ease: "none"
+                    }, 0.44)
+                    .fromTo(winnerAccent, { yPercent: 110, opacity: 0 }, {
+                        yPercent: 0,
+                        opacity: 1,
+                        duration: 0.2,
+                        ease: "none"
+                    }, 0.68)
+                    .fromTo([voiceLead, voiceCta], { y: 0, opacity: 1 }, {
+                        y: -12,
+                        opacity: 0,
+                        duration: 0.18,
+                        ease: "none",
+                        immediateRender: false
+                    }, 0.34)
+                    .fromTo([winnerLead, winnerCta], { y: 14, opacity: 0 }, {
+                        y: 0,
+                        opacity: 1,
+                        duration: 0.2,
+                        stagger: 0.08,
+                        ease: "none"
+                    }, 0.54)
+                    .fromTo(watermarkVoice, { xPercent: 0, opacity: 1 }, {
+                        xPercent: -22,
+                        opacity: 0,
+                        duration: 0.48,
+                        ease: "none",
+                        immediateRender: false
+                    }, 0.16)
+                    .fromTo(watermarkWinner, { xPercent: 28, opacity: 0 }, {
+                        xPercent: 0,
+                        opacity: 1,
+                        duration: 0.48,
+                        ease: "none"
+                    }, 0.44)
+                    .to(progressFills[0], { scaleX: 0, duration: 0.4, ease: "none" }, 0.2)
+                    .to(progressFills[1], { scaleX: 1, duration: 0.4, ease: "none" }, 0.56)
+                    .fromTo(lightSweep, { xPercent: -180, opacity: 0 }, {
+                        xPercent: 180,
+                        opacity: 0.85,
+                        duration: 0.16,
+                        ease: "none"
+                    }, 0.72)
+                    .to(lightSweep, { opacity: 0, duration: 0.08, ease: "none" }, 0.88)
+                    .fromTo(particles, { x: 0, y: 0, scale: 0.3, opacity: 0 }, {
+                        x: (index, particle) => Number(particle.dataset.burstX),
+                        y: (index, particle) => Number(particle.dataset.burstY),
+                        scale: 1,
+                        opacity: 1,
+                        duration: 0.12,
+                        stagger: 0.012,
+                        ease: "power2.out"
+                    }, 0.73)
+                    .to(particles, { opacity: 0, duration: 0.1, ease: "none" }, 0.88);
+
+                const idleMotion = gsap.timeline({
+                    paused: true,
+                    repeat: -1,
+                    yoyo: true,
+                    defaults: { ease: "sine.inOut" }
+                });
+                idleMotion
+                    .to([voiceArt, winnerArt], { y: -6, duration: 3.2 }, 0)
+                    .to(spotlight, { x: 12, rotation: 1.5, duration: 4 }, 0)
+                    .to(ring, { scale: 1.035, opacity: 1, duration: 1.8 }, 0);
+                entrance.eventCallback("onComplete", () => idleMotion.play());
+
+                if (window.matchMedia("(pointer: fine)").matches) {
+                    story.querySelectorAll(".story-card-art").forEach(cardArt => {
+                        const rotateX = gsap.quickTo(cardArt, "rotationX", { duration: 0.35, ease: "power3.out" });
+                        const rotateY = gsap.quickTo(cardArt, "rotationY", { duration: 0.35, ease: "power3.out" });
+                        const onMove = event => {
+                            const bounds = cardArt.getBoundingClientRect();
+                            const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+                            const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+                            rotateX(y * -16);
+                            rotateY(x * 16);
+                        };
+                        const resetTilt = () => {
+                            rotateX(0);
+                            rotateY(0);
+                        };
+                        cardArt.addEventListener("pointermove", onMove, { passive: true });
+                        cardArt.addEventListener("pointerleave", resetTilt, { passive: true });
+                        cleanupTasks.push(() => {
+                            cardArt.removeEventListener("pointermove", onMove);
+                            cardArt.removeEventListener("pointerleave", resetTilt);
+                            resetTilt();
+                        });
+                    });
+
+                    story.querySelectorAll(".story-cta").forEach(button => {
+                        const moveX = gsap.quickTo(button, "x", { duration: 0.25, ease: "power3.out" });
+                        const moveY = gsap.quickTo(button, "y", { duration: 0.25, ease: "power3.out" });
+                        const onMove = event => {
+                            const bounds = button.getBoundingClientRect();
+                            moveX(((event.clientX - bounds.left) / bounds.width - 0.5) * 12);
+                            moveY(((event.clientY - bounds.top) / bounds.height - 0.5) * 8);
+                        };
+                        const resetPosition = () => {
+                            moveX(0);
+                            moveY(0);
+                        };
+                        button.addEventListener("pointermove", onMove, { passive: true });
+                        button.addEventListener("pointerleave", resetPosition, { passive: true });
+                        cleanupTasks.push(() => {
+                            button.removeEventListener("pointermove", onMove);
+                            button.removeEventListener("pointerleave", resetPosition);
+                            resetPosition();
+                        });
+                    });
                 }
-            });
 
-            if (imageOne && imageTwo && sceneOne && sceneTwo) {
-                storyTimeline
-                    .fromTo(
-                        imageOne,
-                        { scale: 1.18, yPercent: 5 },
-                        { scale: 1.04, yPercent: -3, duration: 0.48, ease: "none" },
-                        0
-                    )
-                    .to(imageOne, { autoAlpha: 0, scale: 1.08, duration: 0.3, ease: "power1.in" }, 0.54)
-                    .fromTo(
-                        imageTwo,
-                        { autoAlpha: 0, scale: 1.12, clipPath: "inset(0% 0% 100% 0%)" },
-                        { autoAlpha: 1, scale: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.42, ease: "none" },
-                        0.51
-                    )
-                    .to(sceneOne, { autoAlpha: 0, y: -28, duration: 0.22, ease: "power2.in" }, 0.49)
-                    .fromTo(
-                        sceneTwo,
-                        { autoAlpha: 0, y: 36 },
-                        { autoAlpha: 1, y: 0, duration: 0.25, ease: "power2.out" },
-                        0.58
-                    );
-
-                if (captionOne && captionTwo) {
-                    storyTimeline
-                        .to(captionOne, { autoAlpha: 0, duration: 0.12 }, 0.49)
-                        .fromTo(captionTwo, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.16 }, 0.67);
-                }
+                cleanupTasks.push(() => {
+                    story.classList.remove("story-is-animated");
+                    voiceState.inert = false;
+                    winnerState.inert = false;
+                    voiceState.removeAttribute("aria-hidden");
+                    winnerState.removeAttribute("aria-hidden");
+                    voiceState.style.pointerEvents = "";
+                    winnerState.style.pointerEvents = "";
+                    story.setAttribute("aria-labelledby", "story-title");
+                    progress.setAttribute("aria-label", "Story progress: 1 of 2");
+                });
             }
         }
 
@@ -414,12 +698,14 @@ const initScrollAnimations = () => {
             hero.addEventListener("pointermove", onPointerMove, { passive: true });
             hero.addEventListener("pointerleave", resetHeroPointer, { passive: true });
 
-            return () => {
+            cleanupTasks.push(() => {
                 hero.removeEventListener("pointermove", onPointerMove);
                 hero.removeEventListener("pointerleave", resetHeroPointer);
                 resetHeroPointer();
-            };
+            });
         }
+
+        return () => cleanupTasks.forEach(cleanup => cleanup());
     });
 
     window.addEventListener("load", () => ScrollTrigger.refresh(), { once: true });
@@ -542,6 +828,280 @@ initHeroParticles();
 const year = document.querySelector("#currentYear");
 if (year) year.textContent = String(new Date().getFullYear());
 
+const initSongCoverflow = slider => {
+    const gsap = window.gsap;
+    const ScrollTrigger = window.ScrollTrigger;
+    const track = slider.querySelector(".media-slider-track");
+    const stage = slider.querySelector(".media-slider-stage");
+    const slides = [...slider.querySelectorAll(".media-slide")];
+    const previous = slider.querySelector("[data-slider-prev]");
+    const next = slider.querySelector("[data-slider-next]");
+    const counter = slider.querySelector("[data-slider-counter]");
+    const autoplayToggle = slider.querySelector("[data-slider-toggle]");
+    const headingText = slider.closest(".visuals")?.querySelector(".song-heading-text");
+
+    if (
+        !gsap || !ScrollTrigger
+        || !(track instanceof HTMLElement)
+        || !(stage instanceof HTMLElement)
+        || slides.length === 0
+    ) return false;
+
+    gsap.registerPlugin(ScrollTrigger);
+    slider.classList.add("song-coverflow-ready");
+
+    const buttons = slides.map(slide => slide.querySelector(".visual-item"));
+    const titles = slides.map(slide => slide.querySelector(".visual-index"));
+    let activeIndex = 0;
+    let entrance;
+    let dragStart;
+    let suppressClickUntil = 0;
+    const resetTilts = [];
+
+    const wrapIndex = index => (index + slides.length) % slides.length;
+    const getLayout = index => {
+        const relative = ((index - activeIndex + slides.length + Math.floor(slides.length / 2)) % slides.length)
+            - Math.floor(slides.length / 2);
+        const distance = Math.abs(relative);
+        const isNarrow = window.matchMedia("(max-width: 760px)").matches;
+        const spacing = Math.min(stage.clientWidth * (isNarrow ? 0.34 : 0.235), isNarrow ? 150 : 270);
+
+        return {
+            x: relative * spacing,
+            xPercent: -50,
+            yPercent: -50,
+            z: -distance * (isNarrow ? 105 : 165),
+            rotationY: -relative * (isNarrow ? 28 : 38),
+            scale: distance ? (isNarrow ? 0.78 : 0.82) : 1,
+            opacity: distance ? (isNarrow ? 0.36 : 0.48) : 1,
+            zIndex: distance ? 10 - distance : 20
+        };
+    };
+
+    const updateCounter = () => {
+        slides.forEach((slide, index) => {
+            if (index === activeIndex) {
+                slide.setAttribute("aria-current", "true");
+            } else {
+                slide.removeAttribute("aria-current");
+            }
+            buttons[index]?.classList.toggle("is-song-active", index === activeIndex);
+        });
+        if (counter) {
+            counter.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+            counter.setAttribute("aria-label", `Song ${activeIndex + 1} of ${slides.length}`);
+        }
+        if (previous instanceof HTMLButtonElement) previous.disabled = false;
+        if (next instanceof HTMLButtonElement) next.disabled = false;
+    };
+
+    const applyLayout = (animate, dragOffset = 0) => {
+        slides.forEach((slide, index) => {
+            const layout = getLayout(index);
+            const title = titles[index];
+            const duration = animate && canAnimate ? 0.72 : 0;
+
+            slide.style.zIndex = String(layout.zIndex);
+            if (duration) {
+                gsap.to(slide, {
+                    ...layout,
+                    x: layout.x + dragOffset,
+                    duration,
+                    ease: "power3.out",
+                    overwrite: "auto"
+                });
+                gsap.to(title, {
+                    y: index === activeIndex ? 0 : 22,
+                    opacity: index === activeIndex ? 1 : 0,
+                    duration: 0.48,
+                    ease: "power3.out",
+                    overwrite: "auto"
+                });
+            } else {
+                gsap.set(slide, { ...layout, x: layout.x + dragOffset });
+                gsap.set(title, {
+                    y: index === activeIndex ? 0 : 22,
+                    opacity: index === activeIndex ? 1 : 0
+                });
+            }
+        });
+        updateCounter();
+    };
+
+    const selectSlide = index => {
+        const nextIndex = wrapIndex(index);
+        if (nextIndex === activeIndex) {
+            applyLayout(true);
+            return;
+        }
+
+        resetTilts.forEach(resetTilt => resetTilt());
+        if (entrance) {
+            entrance.scrollTrigger?.kill();
+            entrance.kill();
+            entrance = undefined;
+        }
+        activeIndex = nextIndex;
+        applyLayout(true);
+    };
+
+    slides.forEach((slide, index) => {
+        const image = slide.querySelector("img");
+        const button = buttons[index];
+        if (image) {
+            const reflectionUrl = new URL(image.getAttribute("src"), document.baseURI).href;
+            slide.style.setProperty("--song-reflection", `url("${reflectionUrl}")`);
+            image.draggable = false;
+        }
+        if (!(button instanceof HTMLElement)) return;
+
+        const tiltX = gsap.quickTo(button, "rotationX", { duration: 0.3, ease: "power3.out" });
+        const tiltY = gsap.quickTo(button, "rotationY", { duration: 0.3, ease: "power3.out" });
+        const resetTilt = () => {
+            tiltX(0);
+            tiltY(0);
+            button.classList.remove("is-song-hovered");
+        };
+        resetTilts.push(resetTilt);
+        button.addEventListener("click", event => {
+            if (performance.now() < suppressClickUntil) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                return;
+            }
+            if (index === activeIndex) return;
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            selectSlide(index);
+        });
+        button.addEventListener("pointermove", event => {
+            if (!canAnimate || index !== activeIndex || event.pointerType !== "mouse") return;
+
+            const bounds = button.getBoundingClientRect();
+            const x = Math.max(0, Math.min(1, (event.clientX - bounds.left) / bounds.width));
+            const y = Math.max(0, Math.min(1, (event.clientY - bounds.top) / bounds.height));
+            tiltX((0.5 - y) * 16);
+            tiltY((x - 0.5) * 16);
+            button.style.setProperty("--song-pointer-x", `${x * 100}%`);
+            button.style.setProperty("--song-pointer-y", `${y * 100}%`);
+            button.classList.add("is-song-hovered");
+        }, { passive: true });
+        button.addEventListener("pointerleave", resetTilt, { passive: true });
+    });
+
+    previous?.addEventListener("click", () => selectSlide(activeIndex - 1));
+    next?.addEventListener("click", () => selectSlide(activeIndex + 1));
+    slider.addEventListener("keydown", event => {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        event.preventDefault();
+        selectSlide(activeIndex + (event.key === "ArrowRight" ? 1 : -1));
+    });
+
+    const onPointerMove = event => {
+        if (!dragStart) return;
+        const deltaX = event.clientX - dragStart.x;
+        const deltaY = event.clientY - dragStart.y;
+        dragStart.deltaX = deltaX;
+        if (!dragStart.dragging && Math.abs(deltaX) > 8 && Math.abs(deltaX) > Math.abs(deltaY)) {
+            dragStart.dragging = true;
+            slider.classList.add("is-song-dragging");
+        }
+        if (!dragStart.dragging) return;
+
+        event.preventDefault();
+        slides.forEach((slide, index) => {
+            gsap.set(slide, { x: getLayout(index).x + deltaX });
+        });
+    };
+
+    const onPointerUp = () => {
+        if (!dragStart) return;
+
+        const { deltaX, dragging } = dragStart;
+        dragStart = undefined;
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerUp);
+        window.removeEventListener("pointercancel", onPointerUp);
+        slider.classList.remove("is-song-dragging");
+
+        if (dragging && Math.abs(deltaX) > 36) {
+            suppressClickUntil = performance.now() + 350;
+            const steps = Math.min(
+                slides.length - 1,
+                Math.max(1, Math.round(Math.abs(deltaX) / Math.max(150, stage.clientWidth * 0.24)))
+            );
+            selectSlide(activeIndex + (deltaX < 0 ? steps : -steps));
+            window.setTimeout(() => {
+                suppressClickUntil = 0;
+            }, 360);
+        } else {
+            applyLayout(true);
+        }
+    };
+
+    stage.addEventListener("pointerdown", event => {
+        if (event.pointerType === "mouse" && event.button !== 0) return;
+        if (event.target instanceof Element && event.target.closest(".media-slider-control")) return;
+
+        dragStart = { x: event.clientX, y: event.clientY, deltaX: 0, dragging: false };
+        window.addEventListener("pointermove", onPointerMove, { passive: false });
+        window.addEventListener("pointerup", onPointerUp, { once: true });
+        window.addEventListener("pointercancel", onPointerUp, { once: true });
+    });
+
+    if (autoplayToggle instanceof HTMLButtonElement) autoplayToggle.hidden = true;
+
+    slides.forEach((slide, index) => {
+        gsap.set(slide, {
+            x: 0,
+            xPercent: -50,
+            yPercent: -50,
+            z: -index * 5,
+            rotationY: 0,
+            scale: 0.84,
+            opacity: 0.18
+        });
+        gsap.set(titles[index], { y: 22, opacity: 0 });
+    });
+    if (headingText && canAnimate) gsap.set(headingText, { yPercent: 110 });
+
+    if (canAnimate && headingText) {
+        entrance = gsap.timeline({
+            scrollTrigger: {
+                trigger: slider,
+                start: "top 82%",
+                once: true
+            }
+        });
+        entrance.to(headingText, {
+            yPercent: 0,
+            duration: 0.72,
+            ease: "power3.out"
+        }, 0);
+        slides.forEach((slide, index) => {
+            entrance.to(slide, {
+                ...getLayout(index),
+                duration: 0.82,
+                ease: "power3.out"
+            }, 0.16 + index * 0.1);
+        });
+        entrance.to(titles[activeIndex], {
+            y: 0,
+            opacity: 1,
+            duration: 0.5,
+            ease: "power3.out"
+        }, 0.68);
+        updateCounter();
+    } else {
+        applyLayout(false);
+        if (headingText) gsap.set(headingText, { yPercent: 0 });
+    }
+
+    window.addEventListener("resize", () => applyLayout(false), { passive: true });
+    return true;
+};
+
 document.querySelectorAll("[data-slider]").forEach(slider => {
     const track = slider.querySelector(".media-slider-track");
     const slides = [...slider.querySelectorAll(".media-slide")];
@@ -553,6 +1113,7 @@ document.querySelectorAll("[data-slider]").forEach(slider => {
     if (!(track instanceof HTMLElement) || slides.length === 0) return;
 
     const itemName = slider.dataset.slider || "slide";
+    if (itemName === "song" && initSongCoverflow(slider)) return;
     const autoplayDelay = 5000;
     let currentIndex = 0;
     let requestedIndex = 0;
